@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CÓDICE ATLAS — Sistema ITHA</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f0d;--bg1:#111714;--bg2:#161d19;--bg3:#1c2620;--border:#243028;--border2:#2e3e36;--g0:#52c27a;--g1:#3da862;--g2:#2d8a4e;--g3:#1e6038;--g4:#134227;--g5:#0a2416;--text0:#e8f5ec;--text1:#adc9b8;--text2:#6b8f78;--text3:#3d5546;--amber:#e8a43a;--red:#e05252;--blue:#5b9bd5;--font-d:'DM Serif Display',serif;--font-b:'Space Grotesk',sans-serif;--font-m:'JetBrains Mono',monospace;--r:8px;--rs:5px;--rl:12px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text0);min-height:100vh;font-size:14px;line-height:1.5;}
+::-webkit-scrollbar{width:4px;height:4px;}::-webkit-scrollbar-track{background:var(--bg1);}::-webkit-scrollbar-thumb{background:var(--g3);border-radius:2px;}
+.app-header{position:sticky;top:0;z-index:200;background:rgba(11,15,13,0.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);}
+.header-top{display:flex;align-items:center;gap:16px;padding:0 24px;height:54px;}
+.logo-ca{font-family:var(--font-d);font-size:19px;color:var(--g0);letter-spacing:.08em;}
+.logo-sep{width:1px;height:18px;background:var(--border2);margin:0 6px;}
+.logo-sub{font-family:var(--font-m);font-size:10px;color:var(--text2);letter-spacing:.12em;}
+.h-spacer{flex:1;}
+.h-pills{display:flex;gap:8px;}
+.h-pill{padding:4px 12px;border-radius:99px;font-family:var(--font-m);font-size:11px;border:1px solid var(--border2);color:var(--text2);display:flex;align-items:center;gap:6px;}
+.h-pill .val{color:var(--g0);font-weight:500;}
+.h-dot{width:6px;height:6px;border-radius:50%;background:var(--g1);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.app-nav{display:flex;padding:0 20px;border-top:1px solid var(--border);overflow-x:auto;}
+.nav-btn{padding:9px 16px;font-family:var(--font-m);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.nav-btn:hover{color:var(--text1);}
+.nav-btn.active{color:var(--g0);border-bottom-color:var(--g0);}
+.app-body{padding:24px;max-width:1080px;margin:0 auto;}
+.panel{display:none;}.panel.active{display:block;}
+.card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--rl);padding:20px 22px;margin-bottom:14px;}
+.card-title{font-family:var(--font-d);font-size:20px;color:var(--text0);margin-bottom:2px;}
+.card-sub{font-family:var(--font-m);font-size:11px;color:var(--text2);margin-bottom:16px;letter-spacing:.04em;}
+.slabel{font-family:var(--font-m);font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.14em;color:var(--text3);margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--border);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.field label{display:block;font-family:var(--font-m);font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:5px;}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;font-family:var(--font-b);font-size:13px;background:var(--bg2);color:var(--text0);border:1px solid var(--border2);border-radius:var(--rs);outline:none;transition:border-color .18s,background .18s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--g1);background:var(--bg3);}
+.field select option{background:var(--bg2);}
+.field textarea{resize:vertical;min-height:56px;}
+.fnote{font-family:var(--font-m);font-size:10px;color:var(--text3);margin-top:4px;letter-spacing:.04em;}
+.est-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:4px;background:rgba(232,164,58,.12);border:1px solid rgba(232,164,58,.25);color:var(--amber);font-family:var(--font-m);font-size:9px;font-weight:500;letter-spacing:.06em;vertical-align:middle;margin-left:5px;}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px;}
+.metric{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 15px;position:relative;overflow:hidden;}
+.metric::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--g2);}
+.metric.verde::before{background:var(--g1);}.metric.amber::before{background:var(--amber);}.metric.red::before{background:var(--red);}.metric.blue::before{background:var(--blue);}
+.metric-label{font-family:var(--font-m);font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--text2);margin-bottom:5px;}
+.metric-val{font-family:var(--font-d);font-size:26px;color:var(--text0);line-height:1;}
+.metric.verde .metric-val{color:var(--g0);}.metric.amber .metric-val{color:var(--amber);}.metric.red .metric-val{color:var(--red);}.metric.blue .metric-val{color:var(--blue);}
+.metric-sub{font-family:var(--font-m);font-size:10px;color:var(--text3);margin-top:4px;}
+.progress{height:3px;background:var(--border2);border-radius:2px;overflow:hidden;margin:8px 0 4px;}
+.progress-fill{height:100%;border-radius:2px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+.progress-labels{display:flex;justify-content:space-between;font-family:var(--font-m);font-size:9px;color:var(--text3);letter-spacing:.06em;}
+.formula-box{background:var(--bg);border:1px solid var(--border2);border-left:3px solid var(--g2);border-radius:var(--rs);font-family:var(--font-m);font-size:12px;color:var(--g0);padding:16px 18px;line-height:1.9;white-space:pre-wrap;margin:10px 0;}
+.alert{padding:11px 15px;border-radius:var(--rs);font-size:13px;line-height:1.5;margin-top:10px;border-left:3px solid;font-weight:400;}
+.alert.verde{background:rgba(61,168,98,.08);border-color:var(--g1);color:var(--g0);}
+.alert.amber{background:rgba(232,164,58,.08);border-color:var(--amber);color:var(--amber);}
+.alert.red{background:rgba(224,82,82,.1);border-color:var(--red);color:#f59090;}
+.alert.blue{background:rgba(91,155,213,.08);border-color:var(--blue);color:#90bce0;}
+.btn{padding:8px 18px;font-family:var(--font-m);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--rs);cursor:pointer;border:1px solid var(--border2);background:var(--bg2);color:var(--text1);transition:all .18s;white-space:nowrap;}
+.btn:hover{background:var(--bg3);border-color:var(--g3);color:var(--text0);}
+.btn-primary{background:var(--g2);color:var(--text0);border-color:var(--g1);}
+.btn-primary:hover{background:var(--g1);}
+.btn-amber{background:rgba(232,164,58,.12);color:var(--amber);border-color:rgba(232,164,58,.3);}
+.btn-amber:hover{background:rgba(232,164,58,.2);}
+.btn-danger{background:rgba(224,82,82,.12);color:var(--red);border-color:rgba(224,82,82,.3);}
+.btn-sm{padding:5px 11px;font-size:10px;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center;}
+hr{border:none;border-top:1px solid var(--border);margin:16px 0;}
+.tabla-wrap{overflow-x:auto;border-radius:var(--r);border:1px solid var(--border);margin-top:10px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{background:var(--bg2);padding:10px 12px;text-align:left;font-family:var(--font-m);font-weight:500;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text2);white-space:nowrap;border-bottom:1px solid var(--border2);}
+tbody tr{border-bottom:1px solid var(--border);}
+tbody tr:hover{background:var(--bg2);}
+tbody tr:last-child{border-bottom:none;}
+tbody td{padding:9px 12px;color:var(--text1);vertical-align:middle;}
+.badge{display:inline-block;padding:3px 8px;border-radius:4px;font-family:var(--font-m);font-size:10px;font-weight:500;letter-spacing:.04em;white-space:nowrap;}
+.badge.verde{background:rgba(61,168,98,.15);color:var(--g0);border:1px solid rgba(61,168,98,.2);}
+.badge.amber{background:rgba(232,164,58,.12);color:var(--amber);border:1px solid rgba(232,164,58,.2);}
+.badge.red{background:rgba(224,82,82,.12);color:var(--red);border:1px solid rgba(224,82,82,.2);}
+.badge.gray{background:var(--bg3);color:var(--text2);border:1px solid var(--border2);}
+.badge.blue{background:rgba(91,155,213,.1);color:var(--blue);border:1px solid rgba(91,155,213,.2);}
+.inner-tabs{display:flex;gap:2px;margin-bottom:16px;background:var(--bg2);padding:3px;border-radius:var(--rs);width:fit-content;}
+.inner-tab{padding:5px 14px;font-family:var(--font-m);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border:none;background:none;color:var(--text2);border-radius:4px;transition:all .18s;}
+.inner-tab.active{background:var(--g3);color:var(--g0);}
+.est-panel{background:var(--bg);border:1px solid rgba(232,164,58,.2);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;}
+.est-panel-title{font-family:var(--font-m);font-size:10px;color:var(--amber);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;}
+.est-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;}
+.est-val{background:var(--bg1);border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px;}
+.est-val .lbl{font-family:var(--font-m);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px;}
+.est-val .val{font-family:var(--font-d);font-size:18px;color:var(--amber);}
+.est-val .sub{font-family:var(--font-m);font-size:9px;color:var(--text3);margin-top:2px;}
+.campo-banner{background:linear-gradient(135deg,rgba(91,155,213,.06),rgba(61,168,98,.06));border:1px solid rgba(91,155,213,.2);border-radius:var(--r);padding:14px 18px;margin-bottom:14px;}
+.campo-title{font-family:var(--font-m);font-size:11px;color:var(--blue);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;}
+.semaforo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.sema{padding:14px;border-radius:var(--r);text-align:center;border:1px solid var(--border);}
+.sema-n{font-family:var(--font-d);font-size:32px;line-height:1;}
+.sema-l{font-family:var(--font-m);font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-top:4px;}
+.empty{text-align:center;padding:40px 20px;color:var(--text3);}
+.empty-icon{font-size:32px;margin-bottom:10px;opacity:.3;}
+.empty p{font-size:13px;font-family:var(--font-m);}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;}
+.plan-card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--rl);padding:20px;position:relative;overflow:hidden;}
+.plan-card.featured{border-color:var(--g1);}
+.plan-card.featured::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--g2),var(--g0));}
+.plan-name{font-family:var(--font-d);font-size:20px;color:var(--text0);margin-bottom:4px;}
+.plan-price{font-family:var(--font-m);font-size:11px;color:var(--g0);margin-bottom:14px;letter-spacing:.04em;}
+.plan-feat{font-family:var(--font-m);font-size:11px;color:var(--text1);padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;}
+.plan-feat::before{content:'→';color:var(--g2);font-size:10px;}
+.plan-feat:last-child{border-bottom:none;}
+.app-footer{margin-top:48px;padding:24px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-brand{font-family:var(--font-d);font-size:16px;color:var(--g0);}
+.footer-by{font-family:var(--font-m);font-size:11px;color:var(--text2);margin-top:2px;}
+.footer-by strong{color:var(--text0);}
+.footer-copy{font-family:var(--font-m);font-size:10px;color:var(--text3);text-align:right;line-height:1.7;}
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;border-radius:2px;background:var(--border2);outline:none;border:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--g1);cursor:pointer;}
+@media(max-width:700px){.g2,.g3,.g4{grid-template-columns:1fr;}.app-body{padding:12px;}.h-pills{display:none;}}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div style="display:flex;align-items:center;">
+      <span class="logo-ca">CÓDICE ATLAS</span>
+      <div class="logo-sep"></div>
+      <span class="logo-sub">SISTEMA ITHA · v2.0</span>
+    </div>
+    <div class="h-spacer"></div>
+    <div class="h-pills">
+      <div class="h-pill"><div class="h-dot"></div>Atletas:<span class="val" id="hp-a">0</span></div>
+      <div class="h-pill">Sesiones:<span class="val" id="hp-s">0</span></div>
+      <div class="h-pill">UITHA̅:<span class="val" id="hp-u">—</span></div>
+    </div>
+  </div>
+  <nav class="app-nav">
+    <button class="nav-btn active" onclick="goTo('dashboard',this)">Dashboard</button>
+    <button class="nav-btn" onclick="goTo('calculadora',this)">Calculadora</button>
+    <button class="nav-btn" onclick="goTo('atletas',this)">Atletas</button>
+    <button class="nav-btn" onclick="goTo('sesiones',this)">Sesiones</button>
+    <button class="nav-btn" onclick="goTo('base',this)">Base de datos</button>
+    <button class="nav-btn" onclick="goTo('instrumento',this)">Instrumento ANDINO-H</button>
+    <button class="nav-btn" onclick="goTo('comercial',this)">Escala comercial</button>
+  </nav>
+</header>
+
+<main class="app-body">
+<datalist id="mun-list"></datalist>
+
+<!-- DASHBOARD -->
+<div id="panel-dashboard" class="panel active">
+  <div class="card">
+    <div class="card-title">Ingeniería de Tensión en Hipoxia Algorítmica</div>
+    <div class="card-sub">ITHA RESEARCH ENGINE · Colombia 2026 · Nariño · Valle del Cauca · Putumayo</div>
+    <div id="dash-empty" style="padding:32px 20px 24px;display:flex;flex-direction:column;align-items:center;">
+    <style>
+      @keyframes ca-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+      @keyframes ca-dash{to{stroke-dashoffset:-18}}
+      @keyframes ca-breathe{0%,100%{opacity:.3}50%{opacity:.65}}
+      .ca-glow{animation:ca-pulse 3s ease-in-out infinite}
+      .ca-ring{animation:ca-breathe 4s ease-in-out infinite}
+      .ca-flow{stroke-dasharray:3 7;animation:ca-dash 4s linear infinite}
+    </style>
+    <svg viewBox="0 0 480 440" width="100%" style="max-width:380px;display:block;" xmlns="http://www.w3.org/2000/svg">
+      <defs><clipPath id="ca-clip"><circle cx="240" cy="188" r="128"/></clipPath></defs>
+      <text x="240" y="20" text-anchor="middle" font-family="'Courier New',monospace" font-size="11" fill="#2d8a4e" letter-spacing="2" opacity=".85">UITHA = ΔV × (SpO₂/100) × CRI</text>
+      <circle cx="240" cy="188" r="158" fill="none" stroke="#0a2416" stroke-width="1" opacity=".5"/>
+      <circle cx="240" cy="188" r="148" fill="none" stroke="#134227" stroke-width=".5" class="ca-ring"/>
+      <circle cx="240" cy="188" r="138" fill="none" stroke="#1e6038" stroke-width="1" opacity=".65"/>
+      <line x1="240" y1="32" x2="240" y2="48" stroke="#3da862" stroke-width="2" opacity=".9"/>
+      <line x1="319" y1="52" x2="313" y2="63" stroke="#2d8a4e" stroke-width="1.5" opacity=".7"/>
+      <line x1="375" y1="109" x2="366" y2="115" stroke="#1e6038" stroke-width="1" opacity=".5"/>
+      <line x1="398" y1="188" x2="384" y2="188" stroke="#3da862" stroke-width="2" opacity=".9"/>
+      <line x1="375" y1="267" x2="366" y2="261" stroke="#1e6038" stroke-width="1" opacity=".5"/>
+      <line x1="319" y1="324" x2="313" y2="313" stroke="#2d8a4e" stroke-width="1.5" opacity=".7"/>
+      <line x1="240" y1="344" x2="240" y2="328" stroke="#3da862" stroke-width="2" opacity=".9"/>
+      <line x1="161" y1="324" x2="167" y2="313" stroke="#2d8a4e" stroke-width="1.5" opacity=".7"/>
+      <line x1="105" y1="267" x2="114" y2="261" stroke="#1e6038" stroke-width="1" opacity=".5"/>
+      <line x1="82" y1="188" x2="96" y2="188" stroke="#3da862" stroke-width="2" opacity=".9"/>
+      <line x1="105" y1="109" x2="114" y2="115" stroke="#1e6038" stroke-width="1" opacity=".5"/>
+      <line x1="161" y1="52" x2="167" y2="63" stroke="#2d8a4e" stroke-width="1.5" opacity=".7"/>
+      <circle cx="240" cy="188" r="128" fill="#0b0f0d" stroke="#2d8a4e" stroke-width="1.5"/>
+      <g clip-path="url(#ca-clip)">
+        <rect x="112" y="60" width="256" height="256" fill="#0b0f0d"/>
+        <line x1="112" y1="148" x2="368" y2="148" stroke="#1e6038" stroke-width=".5" opacity=".5" class="ca-flow"/>
+        <line x1="112" y1="185" x2="368" y2="185" stroke="#134227" stroke-width=".5" opacity=".35" class="ca-flow" style="animation-delay:.8s"/>
+        <line x1="112" y1="222" x2="368" y2="222" stroke="#0a2416" stroke-width=".5" opacity=".3" class="ca-flow" style="animation-delay:1.6s"/>
+        <polygon points="112,272 182,130 222,205" fill="#111714" stroke="#1e6038" stroke-width="1" stroke-linejoin="round"/>
+        <polygon points="185,272 240,78 295,272" fill="#161d19" stroke="#3da862" stroke-width="1.8" stroke-linejoin="round"/>
+        <polygon points="258,205 298,130 368,272" fill="#111714" stroke="#1e6038" stroke-width="1" stroke-linejoin="round"/>
+        <polygon points="228,100 240,78 252,100" fill="#52c27a" opacity=".8" class="ca-glow"/>
+        <line x1="112" y1="270" x2="368" y2="270" stroke="#2d8a4e" stroke-width="1" opacity=".6"/>
+        <rect x="112" y="270" width="256" height="18" fill="#0b0f0d" opacity=".9"/>
+      </g>
+      <circle cx="240" cy="78" r="3.5" fill="#52c27a" class="ca-glow"/>
+      <circle cx="240" cy="78" r="8" fill="none" stroke="#52c27a" stroke-width=".5" opacity=".4" class="ca-ring"/>
+      <line x1="366" y1="148" x2="382" y2="148" stroke="#2d8a4e" stroke-width=".8" opacity=".7"/>
+      <text x="387" y="152" font-family="'Courier New',monospace" font-size="10" fill="#3d5546">SpO₂ 86%</text>
+      <line x1="366" y1="185" x2="382" y2="185" stroke="#1e6038" stroke-width=".8" opacity=".6"/>
+      <text x="387" y="189" font-family="'Courier New',monospace" font-size="10" fill="#3d5546">SpO₂ 90%</text>
+      <text x="93" y="152" font-family="'Courier New',monospace" font-size="10" fill="#3d5546" text-anchor="end">3.000 m</text>
+      <line x1="95" y1="148" x2="112" y2="148" stroke="#1e6038" stroke-width=".8" opacity=".6"/>
+      <text x="93" y="189" font-family="'Courier New',monospace" font-size="10" fill="#3d5546" text-anchor="end">2.000 m</text>
+      <line x1="95" y1="185" x2="112" y2="185" stroke="#1e6038" stroke-width=".8" opacity=".5"/>
+      <text x="240" y="378" text-anchor="middle" font-family="Georgia,'DM Serif Display',serif" font-size="28" fill="#52c27a" letter-spacing="6">CÓDICE ATLAS</text>
+      <text x="240" y="400" text-anchor="middle" font-family="'Courier New',monospace" font-size="10" fill="#2d8a4e" letter-spacing="5">SISTEMA ITHA · v2.0</text>
+      <text x="240" y="422" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#1e6038" font-style="italic">La fisiología tiene geografía</text>
+    </svg>
+    <div style="margin-top:18px;font-family:'JetBrains Mono','Courier New',monospace;font-size:11px;color:#3d5546;letter-spacing:.12em;text-align:center;line-height:2.2;text-transform:uppercase;">
+      Registra atletas → Ingresa sesiones → Genera base de datos
+    </div>
+  </div>
+    <div id="dash-data" style="display:none;">
+      <div class="metric-grid" id="dash-metrics"></div>
+      <div class="semaforo" id="dash-semaforo"></div>
+    </div>
+  </div>
+  <div class="card" id="dash-tab-card" style="display:none;">
+    <div class="slabel">Últimas sesiones</div>
+    <div class="tabla-wrap"><table><thead><tr><th>Atleta</th><th>Municipio</th><th>Fecha</th><th>SpO₂</th><th>UITHA</th><th>EME%</th><th>Estado</th></tr></thead><tbody id="dash-tbody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- CALCULADORA -->
+<div id="panel-calculadora" class="panel">
+  <div class="card">
+    <div class="card-title">Calculadora ITHA</div>
+    <div class="card-sub">Umbral de Tensión en Hipoxia Algorítmica · Sesión individual</div>
+    <div class="g2" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Atleta registrado</label>
+        <select id="c-atleta" onchange="llenarAtleta()"><option value="">— Sin vincular —</option></select>
+      </div>
+      <div class="field">
+        <label>Municipio / Ciudad de entrenamiento</label>
+        <input type="text" id="c-mun" list="mun-list" placeholder="Escribe cualquier municipio o ciudad..." autocomplete="off" oninput="munCalc()">
+      </div>
+    </div>
+    <div class="est-panel" id="est-panel" style="display:none;">
+      <div class="est-panel-title">◈ Estimación fisiológica por altitud — usar cuando no hay equipo disponible</div>
+      <div class="est-grid" id="est-vals"></div>
+      <div style="margin-top:8px;font-family:var(--font-m);font-size:10px;color:var(--text3);">⚠ Estimaciones basadas en West (2004) y Richalet (1992). Precisión ±3–5%. Reemplazar con medición real cuando sea posible.</div>
+      <div class="btn-row" style="margin-top:8px;"><button class="btn btn-amber btn-sm" onclick="aplicarEst()">◈ Aplicar estimados a la calculadora →</button></div>
+    </div>
+    <div class="slabel" style="margin-top:4px;">Variables fisiológicas</div>
+    <div class="g4" style="margin-bottom:14px;">
+      <div class="field"><label>SpO₂ reposo (%) <span id="c-spo2-src"></span></label><input type="number" id="c-spo2" min="70" max="100" value="89" step="0.5" oninput="calcular()"></div>
+      <div class="field"><label>HRV RMSSD (ms) <span id="c-hrv-src"></span></label><input type="number" id="c-hrv" min="10" max="120" value="52" oninput="calcular()"></div>
+      <div class="field"><label>Sueño Hooper (1–10)</label><input type="number" id="c-sue" min="1" max="10" value="7" step="0.5" oninput="calcular()"></div>
+      <div class="field"><label>Carga acum. (UA)</label><input type="number" id="c-car" min="0" max="300" value="78" oninput="calcular()"></div>
+    </div>
+    <div class="slabel">Resultado ITHA</div>
+    <div class="metric-grid">
+      <div class="metric verde"><div class="metric-label">CRI</div><div class="metric-val" id="r-cri">—</div><div class="metric-sub">Recuperación integral</div></div>
+      <div class="metric verde"><div class="metric-label">UITHA</div><div class="metric-val" id="r-uitha">—</div><div class="metric-sub">Umbral seguro hoy</div></div>
+      <div class="metric red"><div class="metric-label">Error modelo clásico</div><div class="metric-val" id="r-eme">—</div><div class="metric-sub">Sobreexigencia 30%</div></div>
+      <div class="metric blue"><div class="metric-label">Factor SpO₂</div><div class="metric-val" id="r-sf">—</div><div class="metric-sub">Multiplicador hipóxico</div></div>
+    </div>
+    <div class="progress"><div class="progress-fill" id="c-prog" style="width:0%;background:var(--g1);"></div></div>
+    <div class="progress-labels"><span>CRI 0.10 — Fatiga extrema</span><span>CRI 1.00 — Estado óptimo</span></div>
+    <div id="c-alerta" class="alert verde" style="display:none;"></div>
+    <div class="formula-box" id="c-formula">// Ingresa los datos para ver el cálculo...</div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calcular()">Calcular</button>
+      <button class="btn" onclick="irASesion()">Guardar como sesión →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ATLETAS -->
+<div id="panel-atletas" class="panel">
+  <div class="card">
+    <div class="card-title">Registro de participantes</div>
+    <div class="card-sub">Perfil individual de cada atleta en la investigación</div>
+    <div class="g3" style="margin-bottom:12px;">
+      <div class="field"><label>Código ID</label><input type="text" id="a-id" placeholder="CA-001"></div>
+      <div class="field"><label>Nombre completo</label><input type="text" id="a-nombre" placeholder="Nombre Apellido"></div>
+      <div class="field"><label>Disciplina</label>
+        <select id="a-disc"><option>Natación</option><option>Atletismo</option><option>Fútbol</option><option>Taekwondo</option><option>Lucha Olímpica</option><option>Baloncesto</option><option>Ciclismo</option><option>Voleibol</option><option>Boxeo</option><option>Tenis de Mesa</option><option>Otro</option></select>
+      </div>
+    </div>
+    <div class="g3" style="margin-bottom:12px;">
+      <div class="field">
+        <label>Municipio / Ciudad</label>
+        <input type="text" id="a-mun" list="mun-list" placeholder="Escribe cualquier municipio o ciudad..." autocomplete="off" oninput="munAtleta()">
+        <div class="fnote">↳ Si es un municipio sugerido, la altitud se calcula automáticamente</div>
+      </div>
+      <div class="field">
+        <label>Altitud (m s.n.m.)</label>
+        <input type="number" id="a-alt" min="0" max="6000" placeholder="Automático o manual">
+        <div class="fnote">↳ Editable si el sistema no reconoce el municipio</div>
+      </div>
+      <div class="field"><label>Departamento</label>
+        <select id="a-depto"><option>Nariño</option><option>Valle del Cauca</option><option>Putumayo</option><option>Antioquia</option><option>Cundinamarca</option><option>Cauca</option><option>Otro departamento</option><option>Otro país</option></select>
+      </div>
+    </div>
+    <div class="g4" style="margin-bottom:12px;">
+      <div class="field"><label>Edad</label><input type="number" id="a-edad" min="10" max="70" placeholder="25"></div>
+      <div class="field"><label>Sexo</label><select id="a-sexo"><option>Masculino</option><option>Femenino</option><option>Otro</option></select></div>
+      <div class="field"><label>Años entrenando</label><input type="number" id="a-anos" min="0" max="30" placeholder="5"></div>
+      <div class="field"><label>Nivel</label><select id="a-nivel"><option>Formativo</option><option>Regional</option><option>Nacional</option><option>Alto rendimiento</option></select></div>
+    </div>
+    <div class="g2" style="margin-bottom:12px;">
+      <div class="field"><label>Fecha de ingreso</label><input type="date" id="a-fecha"></div>
+      <div class="field"><label>Fase inicial</label><select id="a-fase-ini"><option>Línea base</option><option>Semana 1-4</option><option>Seguimiento</option></select></div>
+    </div>
+    <div class="est-panel" id="a-est-panel" style="display:none;">
+      <div class="est-panel-title">◈ Valores de referencia fisiológica para este municipio</div>
+      <div class="est-grid" id="a-est-vals"></div>
+    </div>
+    <div class="field" style="margin-bottom:12px;">
+      <label>Antecedentes médicos / observaciones</label>
+      <textarea id="a-obs" placeholder="Ej. Sin patologías cardíacas. Nacido en alta montaña."></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="guardarAtleta()">Registrar atleta</button>
+      <button class="btn" onclick="limpiarAtleta()">Limpiar</button>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div class="card-title" style="margin:0;">Participantes <span style="color:var(--g0);font-family:var(--font-m);font-size:14px;margin-left:8px;" id="n-atletas">0</span></div>
+      <input type="text" placeholder="Buscar..." oninput="filtrarAtletas(this.value)" style="padding:7px 12px;border:1px solid var(--border2);border-radius:var(--rs);font-family:var(--font-m);font-size:11px;width:180px;outline:none;background:var(--bg2);color:var(--text0);">
+    </div>
+    <div id="atletas-lista"></div>
+  </div>
+</div>
+
+<!-- SESIONES -->
+<div id="panel-sesiones" class="panel">
+  <div class="card">
+    <div class="card-title">Registro de sesión</div>
+    <div class="card-sub">Ficha de seguimiento individual — Protocolo ITHA</div>
+    <div class="campo-banner">
+      <div class="campo-title">▶ MODO CAMPO — Zonas de difícil acceso o conflicto</div>
+      <div style="font-size:12px;color:var(--text1);line-height:1.6;margin-bottom:8px;">En zonas sin equipamiento completo, activa el estimador. La app calcula SpO₂, HRV y FC de referencia a partir de la altitud del atleta. Los campos marcados como ESTIMADO quedan registrados así en la base de datos para mantener la integridad científica de los datos.</div>
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn btn-amber btn-sm" onclick="modoCampo()">◈ Activar estimador por altitud</button>
+        <span id="campo-estado" style="font-family:var(--font-m);font-size:10px;color:var(--text3);"></span>
+      </div>
+    </div>
+    <div class="g3" style="margin-bottom:12px;">
+      <div class="field"><label>Atleta</label><select id="s-atleta" onchange="autoMun()"><option value="">Seleccionar atleta...</option></select></div>
+      <div class="field"><label>Fecha</label><input type="date" id="s-fecha"></div>
+      <div class="field"><label>Fase</label><select id="s-fase"><option>Línea base</option><option>Semana 1-4</option><option>Semana 5-8</option><option>Semana 9-12</option><option>Seguimiento 1 mes</option><option>Seguimiento 3 meses</option></select></div>
+    </div>
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="showInner('fis',this)">Fisiológico</button>
+      <button class="inner-tab" onclick="showInner('rend',this)">Rendimiento</button>
+      <button class="inner-tab" onclick="showInner('bien',this)">Bienestar</button>
+      <button class="inner-tab" onclick="showInner('itha',this)">ITHA</button>
+    </div>
+    <div id="inner-fis">
+      <div class="g4" style="margin-bottom:12px;">
+        <div class="field"><label>SpO₂ reposo (%) <span id="s-spo2r-src"></span></label><input type="number" id="s-spo2r" value="89" step="0.5" oninput="autoCalcS()"></div>
+        <div class="field"><label>SpO₂ post-ejercicio (%)</label><input type="number" id="s-spo2p" value="84" step="0.5"></div>
+        <div class="field"><label>SpO₂ recuperación 5'</label><input type="number" id="s-spo2rec" value="87" step="0.5"></div>
+        <div class="field"><label>FC reposo (lpm) <span id="s-fc-src"></span></label><input type="number" id="s-fc" value="62"></div>
+      </div>
+      <div class="g4">
+        <div class="field"><label>HRV RMSSD (ms) <span id="s-hrv-src"></span></label><input type="number" id="s-hrv" value="52" oninput="autoCalcS()"></div>
+        <div class="field"><label>FC máx sesión</label><input type="number" id="s-fcmax" value="175"></div>
+        <div class="field"><label>Temperatura (°C)</label><input type="number" id="s-temp" value="16" step="0.5"></div>
+        <div class="field"><label>Altitud sesión (m)</label><input type="number" id="s-alt" value="2527"></div>
+      </div>
+    </div>
+    <div id="inner-rend" style="display:none;">
+      <div class="g4" style="margin-bottom:12px;">
+        <div class="field"><label>Vel. media prop. (m/s)</label><input type="number" id="s-vmp" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label>Vel. pico (m/s)</label><input type="number" id="s-vpico" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label>Potencia máx (W)</label><input type="number" id="s-pot" placeholder="0"></div>
+        <div class="field"><label>Repeticiones</label><input type="number" id="s-reps" placeholder="0"></div>
+      </div>
+      <div class="g4">
+        <div class="field"><label>Series</label><input type="number" id="s-series" placeholder="0"></div>
+        <div class="field"><label>Carga (kg)</label><input type="number" id="s-kg" step="0.5" placeholder="0"></div>
+        <div class="field"><label>Duración (min)</label><input type="number" id="s-dur" placeholder="60" oninput="autoCalcS()"></div>
+        <div class="field"><label>RPE Borg (0–10)</label><input type="number" id="s-rpe" min="0" max="10" step="0.5" placeholder="6" oninput="autoCalcS()"></div>
+      </div>
+    </div>
+    <div id="inner-bien" style="display:none;">
+      <div class="g3" style="margin-bottom:12px;">
+        <div class="field"><label>Sueño Hooper (1–10) <span id="s-sue-src"></span></label><input type="number" id="s-sue" min="1" max="10" value="7" step="0.5" oninput="autoCalcS()"></div>
+        <div class="field"><label>Fatiga (1–7)</label><input type="number" id="s-fat" min="1" max="7" value="3"></div>
+        <div class="field"><label>Estrés (1–7)</label><input type="number" id="s-est" min="1" max="7" value="3"></div>
+      </div>
+      <div class="g3">
+        <div class="field"><label>Dolor muscular (1–7)</label><input type="number" id="s-dolor" min="1" max="7" value="2"></div>
+        <div class="field"><label>Estado de ánimo (1–7)</label><input type="number" id="s-animo" min="1" max="7" value="5"></div>
+        <div class="field"><label>Hidratación (1–5)</label><input type="number" id="s-hidr" min="1" max="5" value="4"></div>
+      </div>
+    </div>
+    <div id="inner-itha" style="display:none;">
+      <div class="g4" style="margin-bottom:12px;">
+        <div class="field"><label>Carga acum. (UA)</label><input type="number" id="s-car" value="78" oninput="autoCalcS()"></div>
+        <div class="field"><label>CRI calculado</label><input type="number" id="s-cri" step="0.001" placeholder="0.000"></div>
+        <div class="field"><label>UITHA prescrito (%)</label><input type="number" id="s-uitha" step="0.1" placeholder="0.0"></div>
+        <div class="field"><label>UITHA real alcanzado (%)</label><input type="number" id="s-uithar" step="0.1" placeholder="0.0"></div>
+      </div>
+      <button class="btn btn-sm" onclick="autoCalcS()" style="margin-bottom:10px;">Calcular desde datos fisiológicos</button>
+      <div class="formula-box" id="s-formula">// Completa los datos fisiológicos...</div>
+    </div>
+    <hr>
+    <div class="field"><label>Observaciones del investigador</label><textarea id="s-obs" placeholder="Ej. Atleta presentó cefalea leve. SpO₂ bajó a 81% en minuto 4. Serie detenida al 10.2%."></textarea></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="guardarSesion()">Guardar sesión</button>
+      <button class="btn" onclick="limpiarSesion()">Limpiar</button>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div class="card-title" style="margin:0;">Sesiones <span style="color:var(--g0);font-family:var(--font-m);font-size:14px;margin-left:8px;" id="n-sesiones">0</span></div>
+      <select onchange="filtrarPorAtleta(this.value)" id="filtro-atleta" style="padding:7px 12px;border:1px solid var(--border2);border-radius:var(--rs);font-family:var(--font-m);font-size:11px;outline:none;background:var(--bg2);color:var(--text0);"><option value="">Todos</option></select>
+    </div>
+    <div id="sesiones-lista"></div>
+  </div>
+</div>
+
+<!-- BASE DE DATOS -->
+<div id="panel-base" class="panel">
+  <div class="card">
+    <div class="card-title">Base de datos</div>
+    <div class="card-sub">Exportar · Importar · Respaldo · 22 variables por sesión</div>
+    <div class="metric-grid">
+      <div class="metric verde"><div class="metric-label">Atletas</div><div class="metric-val" id="bd-a">0</div></div>
+      <div class="metric verde"><div class="metric-label">Sesiones</div><div class="metric-val" id="bd-s">0</div></div>
+      <div class="metric blue"><div class="metric-label">Variables totales</div><div class="metric-val" id="bd-v">0</div></div>
+      <div class="metric amber"><div class="metric-label">Formato</div><div class="metric-val">CSV</div><div class="metric-sub">Listo para SPSS / R</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="expAtletas()">Exportar atletas CSV</button>
+      <button class="btn btn-primary" onclick="expSesiones()">Exportar sesiones CSV</button>
+      <button class="btn" onclick="expJSON()">Backup JSON</button>
+      <button class="btn btn-amber" onclick="document.getElementById('imp').click()">Importar JSON</button>
+      <button class="btn btn-danger btn-sm" onclick="borrarTodo()">Borrar todo</button>
+    </div>
+    <input type="file" id="imp" accept=".json" style="display:none;" onchange="importarJSON(this)">
+    <div id="bd-alert"></div>
+  </div>
+  <div class="card">
+    <div class="slabel">Vista completa de sesiones</div>
+    <div class="tabla-wrap"><table><thead><tr><th>ID</th><th>Atleta</th><th>Municipio</th><th>Fecha</th><th>Fase</th><th>SpO₂</th><th>HRV</th><th>CRI</th><th>UITHA%</th><th>EME%</th><th>VMP</th><th>RPE</th><th>Carga UA</th><th>Dato</th><th>Estado</th></tr></thead><tbody id="bd-tbody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- INSTRUMENTO -->
+<div id="panel-instrumento" class="panel">
+  <div class="card">
+    <div class="card-title">Sistema ANDINO-H</div>
+    <div class="card-sub">Dispositivos de hipoxia intermitente controlada · Acceso universal · Bajo costo</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;">
+      <div class="card" style="margin:0;border-color:var(--g3);">
+        <div style="font-family:var(--font-m);font-size:10px;color:var(--g0);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;">ANDINO-H · V1</div>
+        <div style="font-family:var(--font-d);font-size:17px;color:var(--text0);margin-bottom:6px;">Bolsa de rebreathing</div>
+        <div class="badge verde" style="margin-bottom:10px;">Costo &lt; $15.000 COP</div>
+        <div style="font-size:12px;color:var(--text1);line-height:1.6;margin-bottom:12px;">Bolsa plástica 2L + tubo PVC + mascarilla. FiO₂ 14–16%. Equivalente a 2.500–3.500 m simulados.</div>
+        <div style="font-family:var(--font-m);font-size:11px;color:var(--text2);">5 min ON / 5 min OFF<br>3 ciclos · 3 sesiones/semana</div>
+      </div>
+      <div class="card" style="margin:0;border-color:rgba(232,164,58,.3);">
+        <div style="font-family:var(--font-m);font-size:10px;color:var(--amber);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;">ANDINO-H · V2</div>
+        <div style="font-family:var(--font-d);font-size:17px;color:var(--text0);margin-bottom:6px;">Mascarilla con válvula</div>
+        <div class="badge amber" style="margin-bottom:10px;">$40.000–80.000 COP</div>
+        <div style="font-size:12px;color:var(--text1);line-height:1.6;margin-bottom:12px;">N95 + válvula 3 vías acuario + reservorio 500ml. FiO₂ controlada 14–18%. Mayor precisión.</div>
+        <div style="font-family:var(--font-m);font-size:11px;color:var(--text2);">Progresión: 17%→16%→15%<br>2 semanas por nivel</div>
+      </div>
+      <div class="card" style="margin:0;">
+        <div style="font-family:var(--font-m);font-size:10px;color:var(--text2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;">ANDINO-H · V3</div>
+        <div style="font-family:var(--font-d);font-size:17px;color:var(--text0);margin-bottom:6px;">Protocolo natural</div>
+        <div class="badge gray" style="margin-bottom:10px;">Costo $0</div>
+        <div style="font-size:12px;color:var(--text1);line-height:1.6;margin-bottom:12px;">La altitud como dispositivo. Respiración 4-7-8 + apnea submáxima post-serie.</div>
+        <div style="font-family:var(--font-m);font-size:11px;color:var(--text2);">Apnea 15–20s post-serie<br>SpO₂ nadir = señal HIF-1α</div>
+      </div>
+    </div>
+    <div class="card" style="margin:0;background:var(--g5);border-color:var(--g4);">
+      <div style="font-family:var(--font-m);font-size:10px;color:var(--g0);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;">⚠ Protocolo de seguridad — siempre obligatorio</div>
+      <div style="font-size:13px;color:var(--text0);line-height:1.7;">Nunca aplicar sin oxímetro presente. SpO₂ mínimo: 80%. Suspender inmediatamente si se cruza ese umbral. Contraindicado: hipertensión severa, embarazo, patología cardíaca. Consentimiento informado previo a cada participante.</div>
+    </div>
+  </div>
+</div>
+
+<!-- COMERCIAL -->
+<div id="panel-comercial" class="panel">
+  <div class="card">
+    <div class="card-title">Escala comercial — Códice Atlas</div>
+    <div class="card-sub">De la investigación al mercado · Estrategia de monetización</div>
+    <div style="font-size:13px;color:var(--text1);line-height:1.8;margin-bottom:20px;">El modelo ITHA tiene todo lo necesario para convertirse en un producto de alto impacto: una fórmula original, una narrativa de soberanía científica, instrumentos de bajo costo y una app funcional. Esta es la estrategia para llevarlo del laboratorio al mercado sin perder la esencia.</div>
+    <div class="slabel">Modelo de negocio por horizonte temporal</div>
+    <div class="plan-grid" style="margin-bottom:20px;">
+      <div class="plan-card">
+        <div class="plan-name">Investigación</div>
+        <div class="plan-price">FASE I · 0–12 meses</div>
+        <div class="plan-feat">Tesis publicada + datos reales</div>
+        <div class="plan-feat">Ponencia congreso nacional</div>
+        <div class="plan-feat">Depósito DNDA + DOI Zenodo</div>
+        <div class="plan-feat">Red 5 municipios piloto</div>
+        <div class="plan-feat">Base de datos N=30-50 real</div>
+      </div>
+      <div class="plan-card featured">
+        <div class="plan-name">SaaS Deportivo</div>
+        <div class="plan-price">FASE II · $29–99 USD/mes</div>
+        <div class="plan-feat">App web para entrenadores</div>
+        <div class="plan-feat">Dashboard atletas ilimitado</div>
+        <div class="plan-feat">Reportes PDF automáticos</div>
+        <div class="plan-feat">API para ligas y federaciones</div>
+        <div class="plan-feat">White-label para clubes</div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Kit Físico</div>
+        <div class="plan-price">FASE II · $85.000–150.000 COP</div>
+        <div class="plan-feat">Mascarilla ANDINO-H ensamblada</div>
+        <div class="plan-feat">Oxímetro de dedo certificado</div>
+        <div class="plan-feat">Manual protocolo impreso</div>
+        <div class="plan-feat">Acceso 6 meses a la app</div>
+        <div class="plan-feat">Licencia de investigador</div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Institucional</div>
+        <div class="plan-price">FASE III · Contrato anual</div>
+        <div class="plan-feat">Coldeportes / MinDeporte</div>
+        <div class="plan-feat">Ligas departamentales</div>
+        <div class="plan-feat">Escuelas de formación</div>
+        <div class="plan-feat">Universidades con convenio</div>
+        <div class="plan-feat">Consultoría + capacitación</div>
+      </div>
+    </div>
+    <div class="slabel">Primeros 3 pasos esta semana</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:14px;align-items:flex-start;"><span style="font-family:var(--font-d);font-size:32px;color:var(--g0);line-height:1;flex-shrink:0;">1</span><span style="font-size:13px;color:var(--text1);line-height:1.7;">Deposita el anteproyecto en la DNDA (dnda.gov.co) — $40.000 COP, protección legal inmediata con fecha cierta. Es tu punto de anclaje ante cualquier disputa de propiedad intelectual.</span></div>
+      <div style="display:flex;gap:14px;align-items:flex-start;"><span style="font-family:var(--font-d);font-size:32px;color:var(--g0);line-height:1;flex-shrink:0;">2</span><span style="font-size:13px;color:var(--text1);line-height:1.7;">Sube el modelo a Zenodo.org — DOI gratuito, indexado internacionalmente, con tu nombre y fecha exacta. Inatacable como prueba de anterioridad.</span></div>
+      <div style="display:flex;gap:14px;align-items:flex-start;"><span style="font-family:var(--font-d);font-size:32px;color:var(--g0);line-height:1;flex-shrink:0;">3</span><span style="font-size:13px;color:var(--text1);line-height:1.7;">Contacta la Liga Departamental de Nariño y 2 escuelas de formación. Ofrece los kits gratis a cambio de datos reales. Con 15 atletas reales ya tienes un piloto publicable en revista Latindex.</span></div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer class="app-footer">
+  <div>
+    <div class="footer-brand">CÓDICE ATLAS</div>
+    <div class="footer-by">Sistema ITHA · Investigación de campo · <strong>by Juan Gabriel López</strong></div>
+  </div>
+  <div class="footer-copy">Colombia 2026 · Pasto, Nariño<br>Todos los derechos reservados · DNDA Colombia</div>
+</footer>
+
+<script>
+let DB={atletas:[],sesiones:[]};
+function guardar(){localStorage.setItem('itha_v2',JSON.stringify(DB));actualizarHeader();}
+function cargar(){try{const d=localStorage.getItem('itha_v2');if(d)DB=JSON.parse(d);}catch(e){DB={atletas:[],sesiones:[]};}}
+
+const MUNS=[
+  {n:"Guachucal, Nariño",alt:3180},{n:"Túquerres, Nariño",alt:3073},{n:"Cumbal, Nariño",alt:3050},
+  {n:"Potosí, Nariño",alt:2950},{n:"Ipiales, Nariño",alt:2898},{n:"Iles, Nariño",alt:2800},
+  {n:"Tangua, Nariño",alt:2750},{n:"Yacuanquer, Nariño",alt:2700},{n:"Imués, Nariño",alt:2620},
+  {n:"Pasto, Nariño",alt:2527},{n:"El Tambo, Nariño",alt:2240},{n:"Buesaco, Nariño",alt:2150},
+  {n:"Ospina, Nariño",alt:2867},{n:"Linares, Nariño",alt:1893},{n:"Chachagüí, Nariño",alt:1869},
+  {n:"La Unión, Nariño",alt:1793},{n:"Samaniego, Nariño",alt:1780},{n:"Sandoná, Nariño",alt:1730},
+  {n:"Consacá, Nariño",alt:1718},{n:"Ancuya, Nariño",alt:1700},
+  {n:"Sevilla, Valle del Cauca",alt:1612},{n:"Caicedonia, Valle del Cauca",alt:1540},
+  {n:"Cali, Valle del Cauca",alt:1018},{n:"Palmira, Valle del Cauca",alt:1001},
+  {n:"Buga, Valle del Cauca",alt:969},{n:"Tuluá, Valle del Cauca",alt:952},
+  {n:"Roldanillo, Valle del Cauca",alt:920},{n:"Cartago, Valle del Cauca",alt:917},
+  {n:"Zarzal, Valle del Cauca",alt:916},{n:"Buenaventura, Valle del Cauca",alt:7},
+  {n:"Santiago, Putumayo",alt:2180},{n:"Colón, Putumayo",alt:2160},{n:"Sibundoy, Putumayo",alt:2134},
+  {n:"San Francisco, Putumayo",alt:1617},{n:"Villagarzón, Putumayo",alt:345},
+  {n:"Mocoa, Putumayo",alt:327},{n:"La Hormiga, Putumayo",alt:310},
+  {n:"Puerto Asís, Putumayo",alt:295},{n:"Orito, Putumayo",alt:265},
+  {n:"Valle del Guamuez, Putumayo",alt:300},{n:"Bogotá, Cundinamarca",alt:2600},
+  {n:"Medellín, Antioquia",alt:1495},{n:"Manizales, Caldas",alt:2153},
+  {n:"Pereira, Risaralda",alt:1411},{n:"Armenia, Quindío",alt:1551},
+  {n:"Popayán, Cauca",alt:1737},{n:"Neiva, Huila",alt:442},
+  {n:"Bucaramanga, Santander",alt:959},{n:"Barranquilla, Atlántico",alt:18},
+  {n:"Cartagena, Bolívar",alt:2},
+];
+
+function estimar(alt){
+  const spo2=Math.max(70,Math.min(99,+(98.5-0.00385*alt).toFixed(1)));
+  const hrv=Math.max(22,Math.min(85,+(68-(alt>1000?(alt-1000)*0.007:0)).toFixed(0)));
+  const fc=Math.min(90,60+(alt>1500?Math.round((alt-1500)/300):0));
+  const sue=Math.max(5,+(alt>2000?7.5-(alt-2000)*0.0005:7.5).toFixed(1));
+  const vo2=+(alt>1500?60*(1-0.10*(alt-1500)/1000):60).toFixed(1);
+  return{spo2,hrv,fc,sue,vo2,alt};
+}
+
+let _est=null;
+
+function renderEst(alt,valsId,panelId){
+  if(!alt||alt<0){document.getElementById(panelId).style.display='none';return null;}
+  const e=estimar(alt);
+  document.getElementById(panelId).style.display='block';
+  document.getElementById(valsId).innerHTML=`
+    <div class="est-val"><div class="lbl">SpO₂ reposo</div><div class="val">${e.spo2}%</div><div class="sub">West (2004)</div></div>
+    <div class="est-val"><div class="lbl">HRV RMSSD</div><div class="val">${e.hrv} ms</div><div class="sub">Richalet (1992)</div></div>
+    <div class="est-val"><div class="lbl">FC reposo</div><div class="val">${e.fc} lpm</div><div class="sub">Referencia altitud</div></div>
+    <div class="est-val"><div class="lbl">Sueño ref.</div><div class="val">${e.sue}/10</div><div class="sub">Hipoxia nocturna</div></div>
+    <div class="est-val"><div class="lbl">VO₂max est.</div><div class="val">${e.vo2}</div><div class="sub">ml/kg/min</div></div>`;
+  return e;
+}
+
+function munCalc(){
+  const v=document.getElementById('c-mun').value.trim();
+  const m=MUNS.find(x=>x.n.toLowerCase()===v.toLowerCase());
+  _est=m?renderEst(m.alt,'est-vals','est-panel'):null;
+  if(!m) document.getElementById('est-panel').style.display='none';
+  calcular();
+}
+
+function munAtleta(){
+  const v=document.getElementById('a-mun').value.trim();
+  const m=MUNS.find(x=>x.n.toLowerCase()===v.toLowerCase());
+  if(m){document.getElementById('a-alt').value=m.alt;renderEst(m.alt,'a-est-vals','a-est-panel');}
+  else document.getElementById('a-est-panel').style.display='none';
+}
+
+function aplicarEst(){
+  if(!_est) return;
+  document.getElementById('c-spo2').value=_est.spo2;
+  document.getElementById('c-hrv').value=_est.hrv;
+  document.getElementById('c-sue').value=_est.sue;
+  document.getElementById('c-spo2-src').innerHTML='<span class="est-badge">ESTIMADO</span>';
+  document.getElementById('c-hrv-src').innerHTML='<span class="est-badge">ESTIMADO</span>';
+  calcular();
+}
+
+function modoCampo(){
+  const id=document.getElementById('s-atleta').value;
+  const a=DB.atletas.find(x=>x.id===id);
+  const alt=a?a.altitud:(+document.getElementById('s-alt').value||0);
+  if(!alt){alert('Selecciona un atleta con altitud registrada o ingresa la altitud de sesión.');return;}
+  const e=estimar(alt);
+  document.getElementById('s-spo2r').value=e.spo2;
+  document.getElementById('s-hrv').value=e.hrv;
+  document.getElementById('s-fc').value=e.fc;
+  document.getElementById('s-sue').value=e.sue;
+  ['s-spo2r-src','s-hrv-src','s-fc-src','s-sue-src'].forEach(id=>{
+    document.getElementById(id).innerHTML='<span class="est-badge">ESTIMADO</span>';
+  });
+  document.getElementById('campo-estado').textContent=`◈ Modo campo activo · ${alt} m s.n.m. · valores estimados aplicados`;
+  autoCalcS();
+}
+
+function calcITHA(spo2,hrv,sue,car){
+  const h=Math.min(1,Math.max(0,(hrv-20)/80));
+  const s=Math.min(1,Math.max(0,(sue-4)/6));
+  const c=Math.min(1,Math.max(0,1-(car-20)/80));
+  const cri=+Math.min(1,Math.max(0.1,0.40*h+0.35*s+0.25*c)).toFixed(3);
+  const uitha=+(0.30*(spo2/100)*cri*100).toFixed(2);
+  const eme=+((30-uitha)/uitha*100).toFixed(1);
+  return{cri,h,s,c,uitha,eme};
+}
+
+function calcular(){
+  const spo2=+document.getElementById('c-spo2').value||89;
+  const hrv=+document.getElementById('c-hrv').value||52;
+  const sue=+document.getElementById('c-sue').value||7;
+  const car=+document.getElementById('c-car').value||78;
+  const r=calcITHA(spo2,hrv,sue,car);
+  document.getElementById('r-cri').textContent=r.cri.toFixed(3);
+  document.getElementById('r-uitha').textContent=r.uitha.toFixed(1)+'%';
+  document.getElementById('r-eme').textContent=r.eme.toFixed(0)+'%';
+  document.getElementById('r-sf').textContent=(spo2/100).toFixed(3);
+  document.getElementById('c-prog').style.width=(r.cri*100)+'%';
+  const al=document.getElementById('c-alerta');al.style.display='block';
+  if(r.uitha>=18){al.className='alert verde';al.textContent='Estado óptimo. El atleta puede acercarse al umbral europeo hoy.';}
+  else if(r.uitha>=13){al.className='alert amber';al.textContent=`Estado moderado. Detén la serie al ${r.uitha.toFixed(1)}% de pérdida. El modelo clásico supone ${r.eme.toFixed(0)}% de sobreexigencia.`;}
+  else if(r.uitha>=9){al.className='alert red';al.textContent=`⚠ Estado hipóxico-fatigado. UITHA = ${r.uitha.toFixed(1)}%. Reducir volumen de sesión.`;}
+  else{al.className='alert red';al.textContent=`⚠⚠ UITHA = ${r.uitha.toFixed(1)}%. No recomendado alta intensidad. Solo recuperación activa.`;}
+  document.getElementById('c-formula').textContent=
+`// CÓDICE ATLAS · CÁLCULO ITHA ──────────────────
+input  SpO₂   = ${spo2}%
+input  HRV    = ${hrv} ms
+input  Sueño  = ${sue}/10
+input  Carga  = ${car} UA
+
+// Componentes CRI
+HRV_norm  = (${hrv} − 20) / 80      = ${r.h.toFixed(4)}
+Sue_norm  = (${sue} − 4) / 6        = ${r.s.toFixed(4)}
+Car_norm  = 1 − (${car} − 20) / 80  = ${r.c.toFixed(4)}
+
+CRI = 0.40×${r.h.toFixed(3)} + 0.35×${r.s.toFixed(3)} + 0.25×${r.c.toFixed(3)}
+CRI = ${r.cri.toFixed(3)}
+
+// Umbral seguro
+UITHA = 0.30 × (${spo2}/100) × ${r.cri.toFixed(3)}
+UITHA = ${r.uitha.toFixed(2)}%
+
+// Error modelo europeo
+EME = (30 − ${r.uitha.toFixed(2)}) / ${r.uitha.toFixed(2)} × 100
+EME = ${r.eme.toFixed(1)}%`;
+}
+
+function autoCalcS(){
+  const spo2=+document.getElementById('s-spo2r').value||89;
+  const hrv=+document.getElementById('s-hrv').value||52;
+  const sue=+document.getElementById('s-sue').value||7;
+  const dur=+document.getElementById('s-dur').value||0;
+  const rpe=+document.getElementById('s-rpe').value||0;
+  const car=dur*rpe; if(car>0) document.getElementById('s-car').value=car;
+  const carF=+document.getElementById('s-car').value||78;
+  const r=calcITHA(spo2,hrv,sue,carF);
+  document.getElementById('s-cri').value=r.cri.toFixed(3);
+  document.getElementById('s-uitha').value=r.uitha.toFixed(1);
+  document.getElementById('s-formula').textContent=`// CRI = ${r.cri.toFixed(3)}  |  UITHA = ${r.uitha.toFixed(1)}%  |  EME = ${r.eme.toFixed(1)}%\n// Carga UA = ${carF}`;
+}
+
+function goTo(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+function showInner(id,btn){
+  ['fis','rend','bien','itha'].forEach(k=>{
+    document.getElementById('inner-'+k).style.display=k===id?'block':'none';
+  });
+  btn.closest('.inner-tabs').querySelectorAll('.inner-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function init(){
+  cargar();
+  document.getElementById('mun-list').innerHTML=MUNS.map(m=>`<option value="${m.n}">`).join('');
+  document.getElementById('a-mun').addEventListener('input',munAtleta);
+  document.getElementById('a-fecha').valueAsDate=new Date();
+  document.getElementById('s-fecha').valueAsDate=new Date();
+  actualizarSelectAtletas();
+  calcular();
+  renderAtletas();
+  renderSesiones();
+  renderDash();
+  renderBD();
+}
+
+function actualizarSelectAtletas(){
+  const opts=DB.atletas.map(a=>`<option value="${a.id}">${a.nombre} · ${a.municipio}</option>`).join('');
+  document.getElementById('c-atleta').innerHTML='<option value="">— Sin vincular —</option>'+opts;
+  document.getElementById('s-atleta').innerHTML='<option value="">Seleccionar atleta...</option>'+opts;
+  const f=document.getElementById('filtro-atleta');
+  if(f) f.innerHTML='<option value="">Todos</option>'+opts;
+}
+
+function actualizarHeader(){
+  document.getElementById('hp-a').textContent=DB.atletas.length;
+  document.getElementById('hp-s').textContent=DB.sesiones.length;
+  const u=DB.sesiones.map(s=>s.uitha);
+  document.getElementById('hp-u').textContent=u.length?(u.reduce((a,b)=>a+b)/u.length).toFixed(1)+'%':'—';
+}
+
+function guardarAtleta(){
+  const id=document.getElementById('a-id').value.trim();
+  const nombre=document.getElementById('a-nombre').value.trim();
+  if(!id||!nombre){alert('ID y nombre son obligatorios.');return;}
+  if(DB.atletas.find(a=>a.id===id)){alert('Ya existe ese ID.');return;}
+  const mun=document.getElementById('a-mun').value.trim();
+  if(!mun){alert('Escribe el municipio o ciudad.');return;}
+  const altM=parseInt(document.getElementById('a-alt').value)||0;
+  const match=MUNS.find(m=>m.n.toLowerCase()===mun.toLowerCase());
+  const altitud=altM||(match?match.alt:0);
+  DB.atletas.push({id,nombre,disciplina:document.getElementById('a-disc').value,municipio:mun,altitud,depto:document.getElementById('a-depto').value,edad:document.getElementById('a-edad').value,sexo:document.getElementById('a-sexo').value,anos:document.getElementById('a-anos').value,nivel:document.getElementById('a-nivel').value,fecha:document.getElementById('a-fecha').value,faseIni:document.getElementById('a-fase-ini').value,obs:document.getElementById('a-obs').value});
+  guardar();actualizarSelectAtletas();renderAtletas();renderDash();renderBD();limpiarAtleta();
+  alert(`✓ ${nombre} registrado.`);
+}
+
+function limpiarAtleta(){
+  ['a-id','a-nombre','a-mun','a-alt','a-edad','a-anos','a-obs'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('a-est-panel').style.display='none';
+  document.getElementById('a-fecha').valueAsDate=new Date();
+}
+
+function eliminarAtleta(id){
+  if(!confirm('¿Eliminar este atleta y sus sesiones?')) return;
+  DB.atletas=DB.atletas.filter(a=>a.id!==id);
+  DB.sesiones=DB.sesiones.filter(s=>s.atletaId!==id);
+  guardar();actualizarSelectAtletas();renderAtletas();renderSesiones();renderDash();renderBD();
+}
+
+function renderAtletas(filtro=''){
+  document.getElementById('n-atletas').textContent=DB.atletas.length;
+  const lista=document.getElementById('atletas-lista');
+  if(!DB.atletas.length){lista.innerHTML='<div class="empty"><div class="empty-icon">👤</div><p>Sin participantes registrados.</p></div>';return;}
+  const arr=filtro?DB.atletas.filter(a=>a.nombre.toLowerCase().includes(filtro.toLowerCase())||a.id.toLowerCase().includes(filtro.toLowerCase())):DB.atletas;
+  lista.innerHTML=`<div class="tabla-wrap"><table><thead><tr><th>ID</th><th>Nombre</th><th>Disciplina</th><th>Municipio</th><th>Alt.</th><th>Depto.</th><th>Edad</th><th>Nivel</th><th>Sesiones</th><th></th></tr></thead><tbody>${arr.map(a=>{const ns=DB.sesiones.filter(s=>s.atletaId===a.id).length;return`<tr><td><code style="color:var(--g0);font-size:11px;">${a.id}</code></td><td><strong style="color:var(--text0);">${a.nombre}</strong></td><td>${a.disciplina}</td><td>${a.municipio}</td><td>${a.altitud} m</td><td>${a.depto}</td><td>${a.edad}</td><td><span class="badge gray">${a.nivel}</span></td><td>${ns}</td><td><button class="btn btn-danger btn-sm" onclick="eliminarAtleta('${a.id}')">✕</button></td></tr>`;}).join('')}</tbody></table></div>`;
+}
+
+function filtrarAtletas(v){renderAtletas(v);}
+
+function llenarAtleta(){
+  const id=document.getElementById('c-atleta').value;if(!id)return;
+  const a=DB.atletas.find(x=>x.id===id);if(!a)return;
+  document.getElementById('c-mun').value=a.municipio;munCalc();
+}
+
+function autoMun(){
+  const id=document.getElementById('s-atleta').value;if(!id)return;
+  const a=DB.atletas.find(x=>x.id===id);if(a)document.getElementById('s-alt').value=a.altitud;
+}
+
+function guardarSesion(){
+  const atletaId=document.getElementById('s-atleta').value;
+  if(!atletaId){alert('Selecciona un atleta.');return;}
+  const a=DB.atletas.find(x=>x.id===atletaId);
+  const spo2=+document.getElementById('s-spo2r').value||89;
+  const hrv=+document.getElementById('s-hrv').value||52;
+  const sue=+document.getElementById('s-sue').value||7;
+  const car=+document.getElementById('s-car').value||78;
+  const r=calcITHA(spo2,hrv,sue,car);
+  const estimado=['s-spo2r-src','s-hrv-src'].some(id=>document.getElementById(id).innerHTML.includes('ESTIMADO'));
+  DB.sesiones.push({id:Date.now().toString(),atletaId,atletaNombre:a?a.nombre:atletaId,municipio:a?a.municipio:'',altitud:+document.getElementById('s-alt').value||(a?a.altitud:0),fecha:document.getElementById('s-fecha').value,fase:document.getElementById('s-fase').value,spo2r:spo2,spo2p:+document.getElementById('s-spo2p').value,spo2rec:+document.getElementById('s-spo2rec').value,fc:+document.getElementById('s-fc').value,fcmax:+document.getElementById('s-fcmax').value,hrv,temp:+document.getElementById('s-temp').value,vmp:+document.getElementById('s-vmp').value,vpico:+document.getElementById('s-vpico').value,pot:+document.getElementById('s-pot').value,reps:+document.getElementById('s-reps').value,series:+document.getElementById('s-series').value,kg:+document.getElementById('s-kg').value,dur:+document.getElementById('s-dur').value,rpe:+document.getElementById('s-rpe').value,sue,fat:+document.getElementById('s-fat').value,est:+document.getElementById('s-est').value,dolor:+document.getElementById('s-dolor').value,animo:+document.getElementById('s-animo').value,hidr:+document.getElementById('s-hidr').value,car,cri:r.cri,uitha:r.uitha,uithar:+document.getElementById('s-uithar').value,eme:r.eme,modo:estimado?'ESTIMADO':'MEDIDO',obs:document.getElementById('s-obs').value});
+  guardar();renderSesiones();renderDash();renderBD();limpiarSesion();alert('✓ Sesión guardada.');
+}
+
+function limpiarSesion(){
+  document.getElementById('s-fecha').valueAsDate=new Date();
+  ['s-spo2p','s-spo2rec','s-fcmax','s-vmp','s-vpico','s-pot','s-reps','s-series','s-kg','s-dur','s-rpe','s-cri','s-uitha','s-uithar','s-obs'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['s-spo2r-src','s-hrv-src','s-fc-src','s-sue-src'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='';});
+  document.getElementById('campo-estado').textContent='';
+  document.getElementById('s-formula').textContent='// Completa los datos fisiológicos...';
+}
+
+function eliminarSesion(id){
+  if(!confirm('¿Eliminar sesión?')) return;
+  DB.sesiones=DB.sesiones.filter(s=>s.id!==id);
+  guardar();renderSesiones();renderDash();renderBD();
+}
+
+function renderSesiones(filtroA=''){
+  document.getElementById('n-sesiones').textContent=DB.sesiones.length;
+  const lista=document.getElementById('sesiones-lista');
+  const arr=filtroA?DB.sesiones.filter(s=>s.atletaId===filtroA):DB.sesiones;
+  if(!arr.length){lista.innerHTML='<div class="empty"><div class="empty-icon">📋</div><p>Sin sesiones registradas.</p></div>';return;}
+  lista.innerHTML=`<div class="tabla-wrap"><table><thead><tr><th>Atleta</th><th>Fecha</th><th>Fase</th><th>SpO₂</th><th>HRV</th><th>CRI</th><th>UITHA</th><th>EME%</th><th>VMP</th><th>RPE</th><th>Dato</th><th>Estado</th><th></th></tr></thead><tbody>${arr.slice().reverse().map(s=>{const b=s.uitha>=15?'verde':s.uitha>=9?'amber':'red';const l=s.uitha>=15?'Óptimo':s.uitha>=9?'Moderado':'Crítico';const mb=s.modo==='ESTIMADO'?'blue':'gray';return`<tr><td><strong style="color:var(--text0);">${s.atletaNombre}</strong></td><td>${s.fecha}</td><td>${s.fase}</td><td>${s.spo2r}%</td><td>${s.hrv} ms</td><td>${s.cri}</td><td><strong>${s.uitha}%</strong></td><td>${s.eme}%</td><td>${s.vmp||'—'}</td><td>${s.rpe||'—'}</td><td><span class="badge ${mb}" style="font-size:9px;">${s.modo||'MEDIDO'}</span></td><td><span class="badge ${b}">${l}</span></td><td><button class="btn btn-danger btn-sm" onclick="eliminarSesion('${s.id}')">✕</button></td></tr>`;}).join('')}</tbody></table></div>`;
+}
+
+function filtrarPorAtleta(id){renderSesiones(id);}
+
+function irASesion(){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',i===3));
+  document.getElementById('panel-sesiones').classList.add('active');
+  ['spo2','hrv','sue','car'].forEach(k=>{
+    const src=document.getElementById('c-'+k);
+    const dst=document.getElementById('s-'+(k==='spo2'?'spo2r':k));
+    if(src&&dst) dst.value=src.value;
+  });
+  document.getElementById('s-cri').value=document.getElementById('r-cri').textContent;
+  document.getElementById('s-uitha').value=document.getElementById('r-uitha').textContent.replace('%','');
+}
+
+function renderDash(){
+  const emp=document.getElementById('dash-empty'),dat=document.getElementById('dash-data'),tab=document.getElementById('dash-tab-card');
+  if(!DB.sesiones.length){emp.style.display='block';dat.style.display='none';tab.style.display='none';return;}
+  emp.style.display='none';dat.style.display='block';tab.style.display='block';
+  const u=DB.sesiones.map(s=>s.uitha),e=DB.sesiones.map(s=>s.eme);
+  const pm=v=>v.length?(v.reduce((a,b)=>a+b)/v.length).toFixed(1):'—';
+  document.getElementById('dash-metrics').innerHTML=`<div class="metric verde"><div class="metric-label">Atletas</div><div class="metric-val">${DB.atletas.length}</div></div><div class="metric verde"><div class="metric-label">Sesiones</div><div class="metric-val">${DB.sesiones.length}</div></div><div class="metric verde"><div class="metric-label">UITHA promedio</div><div class="metric-val">${pm(u)}%</div><div class="metric-sub">umbral real medio</div></div><div class="metric red"><div class="metric-label">EME promedio</div><div class="metric-val">${pm(e)}%</div><div class="metric-sub">error modelo clásico</div></div>`;
+  const opt=DB.sesiones.filter(s=>s.uitha>=15).length,mod=DB.sesiones.filter(s=>s.uitha>=9&&s.uitha<15).length,cri=DB.sesiones.filter(s=>s.uitha<9).length;
+  document.getElementById('dash-semaforo').innerHTML=`<div class="sema" style="background:rgba(61,168,98,.07);border-color:rgba(61,168,98,.2);"><div class="sema-n" style="color:var(--g0);">${opt}</div><div class="sema-l" style="color:var(--g2);">Óptimas</div></div><div class="sema" style="background:rgba(232,164,58,.07);border-color:rgba(232,164,58,.2);"><div class="sema-n" style="color:var(--amber);">${mod}</div><div class="sema-l" style="color:var(--amber);opacity:.7;">Moderadas</div></div><div class="sema" style="background:rgba(224,82,82,.07);border-color:rgba(224,82,82,.2);"><div class="sema-n" style="color:var(--red);">${cri}</div><div class="sema-l" style="color:var(--red);opacity:.7;">Críticas</div></div>`;
+  document.getElementById('dash-tbody').innerHTML=DB.sesiones.slice(-8).reverse().map(s=>{const b=s.uitha>=15?'verde':s.uitha>=9?'amber':'red';const l=s.uitha>=15?'Óptimo':s.uitha>=9?'Moderado':'Crítico';return`<tr><td><strong style="color:var(--text0);">${s.atletaNombre}</strong></td><td>${s.municipio}</td><td>${s.fecha}</td><td>${s.spo2r}%</td><td>${s.uitha}%</td><td>${s.eme}%</td><td><span class="badge ${b}">${l}</span></td></tr>`;}).join('');
+}
+
+function renderBD(){
+  document.getElementById('bd-a').textContent=DB.atletas.length;
+  document.getElementById('bd-s').textContent=DB.sesiones.length;
+  document.getElementById('bd-v').textContent=DB.sesiones.length*22;
+  actualizarHeader();
+  document.getElementById('bd-tbody').innerHTML=DB.sesiones.map(s=>{const b=s.uitha>=15?'verde':s.uitha>=9?'amber':'red';const l=s.uitha>=15?'Óptimo':s.uitha>=9?'Moderado':'Crítico';const mb=s.modo==='ESTIMADO'?'blue':'gray';return`<tr><td><code style="color:var(--g0);font-size:10px;">${s.atletaId}</code></td><td>${s.atletaNombre}</td><td>${s.municipio}</td><td>${s.fecha}</td><td>${s.fase}</td><td>${s.spo2r}%</td><td>${s.hrv} ms</td><td>${s.cri}</td><td><strong>${s.uitha}%</strong></td><td>${s.eme}%</td><td>${s.vmp||'—'}</td><td>${s.rpe||'—'}</td><td>${s.car}</td><td><span class="badge ${mb}" style="font-size:9px;">${s.modo||'MEDIDO'}</span></td><td><span class="badge ${b}">${l}</span></td></tr>`;}).join('');
+}
+
+function expAtletas(){if(!DB.atletas.length){alert('Sin atletas.');return;}const h='ID,Nombre,Disciplina,Municipio,Altitud_m,Departamento,Edad,Sexo,Anos_entrenando,Nivel,Fecha_ingreso,Observaciones\n';const r=DB.atletas.map(a=>`${a.id},"${a.nombre}",${a.disciplina},"${a.municipio}",${a.altitud},"${a.depto}",${a.edad},${a.sexo},${a.anos},${a.nivel},${a.fecha},"${a.obs||''}"`).join('\n');dl('ITHA_atletas.csv',h+r,'text/csv');}
+function expSesiones(){if(!DB.sesiones.length){alert('Sin sesiones.');return;}const h='ID_sesion,Atleta_ID,Nombre,Municipio,Altitud,Fecha,Fase,SpO2_reposo,SpO2_post,SpO2_rec,FC_reposo,FC_max,HRV,Temp,VMP,VPico,Potencia,Reps,Series,Carga_kg,Duracion,RPE,Sueno,Fatiga,Estres,Dolor,Animo,Hidra,Carga_UA,CRI,UITHA,UITHA_real,EME,Modo_dato,Observaciones\n';const r=DB.sesiones.map(s=>`${s.id},${s.atletaId},"${s.atletaNombre}","${s.municipio}",${s.altitud},${s.fecha},"${s.fase}",${s.spo2r},${s.spo2p||''},${s.spo2rec||''},${s.fc||''},${s.fcmax||''},${s.hrv},${s.temp||''},${s.vmp||''},${s.vpico||''},${s.pot||''},${s.reps||''},${s.series||''},${s.kg||''},${s.dur||''},${s.rpe||''},${s.sue},${s.fat||''},${s.est||''},${s.dolor||''},${s.animo||''},${s.hidr||''},${s.car},${s.cri},${s.uitha},${s.uithar||''},${s.eme},"${s.modo||'MEDIDO'}","${s.obs||''}"`).join('\n');dl('ITHA_sesiones.csv',h+r,'text/csv');}
+function expJSON(){dl('ITHA_backup_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(DB,null,2),'application/json');}
+function importarJSON(input){const f=input.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{try{const d=JSON.parse(e.target.result);if(!d.atletas||!d.sesiones)throw new Error('Formato inválido');DB=d;guardar();actualizarSelectAtletas();renderAtletas();renderSesiones();renderDash();renderBD();document.getElementById('bd-alert').innerHTML='<div class="alert verde" style="margin-top:10px;">✓ Datos importados.</div>';}catch(err){document.getElementById('bd-alert').innerHTML=`<div class="alert red" style="margin-top:10px;">Error: ${err.message}</div>`;}};rd.readAsText(f);}
+function borrarTodo(){if(!confirm('¿Borrar TODOS los datos?')) return;DB={atletas:[],sesiones:[]};guardar();actualizarSelectAtletas();renderAtletas();renderSesiones();renderDash();renderBD();}
+function dl(nombre,contenido,tipo){const b=new Blob([contenido],{type:tipo});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+
+init();
+</script>
+</body>
+</html>
